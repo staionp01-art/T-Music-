@@ -1,0 +1,26 @@
+name: Build Windows
+on:
+  workflow_dispatch: {}
+  push:
+    tags: ["v*"]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.10.2" }
+      - name: Build installer and portable app
+        run: gradle -PdesktopOnly=true :desktop:packageExe :desktop:createDistributable --no-daemon
+      - name: Zip portable build
+        shell: pwsh
+        run: Compress-Archive -Path "desktop/build/compose/binaries/main/app/TMusic/*" -DestinationPath TMusic-portable.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TMusic-Windows
+          path: |
+            desktop/build/compose/binaries/main/exe/*.exe
+            TMusic-portable.zip
