@@ -10,9 +10,9 @@ val fxVersion = "21.0.5"
 val os = System.getProperty("os.name").lowercase()
 val arch = System.getProperty("os.arch").lowercase()
 val fxPlatform = when {
-    "mac" in os  "darwin" in os -> if ("aarch64" in arch  "arm" in arch) "mac-aarch64" else "mac"
-    "win" in os -> "win"
-    else -> if ("aarch64" in arch) "linux-aarch64" else "linux"
+    os.startsWith("mac") -> if (arch.startsWith("aarch64")) "mac-aarch64" else "mac"
+    os.startsWith("win") -> "win"
+    else -> if (arch.startsWith("aarch64")) "linux-aarch64" else "linux"
 }
 
 dependencies {
