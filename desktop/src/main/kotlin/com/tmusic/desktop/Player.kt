@@ -111,7 +111,7 @@ object Player {
         Fx.run { mp?.seek(Duration.millis(ms.toDouble())) }
     }
 
-    fun setVolume(v: Float) {
+    fun changeVolume(v: Float) {
         volume = v.coerceIn(0f, 1f)
         Store.set("volume", volume.toString())
         Fx.run { mp?.volume = volume.toDouble() }
