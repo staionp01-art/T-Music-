@@ -1,4 +1,4 @@
-name: Build Windows
+ame: Build Windows
 on:
   workflow_dispatch: {}
   push:
@@ -13,12 +13,29 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.10.2" }
-      - name: Build installer and portable app
-        run: gradle -PdesktopOnly=true :desktop:packageExe :desktop:createDistributable --no-daemon
+
+      # 1) النسخة المحمولة أولاً: لا تحتاج تحميل WiX فلا تتأثر بمهلة الشبكة
+      - name: Build portable app
+        run: gradle -PdesktopOnly=true :desktop:createDistributable --no-daemon
       - name: Zip portable build
         shell: pwsh
         run: Compress-Archive -Path "desktop/build/compose/binaries/main/app/TMusic/*" -DestinationPath TMusic-portable.zip
+
+      # 2) ملف التثبيت .exe: تحميل WiX من GitHub قد ينتهي بمهلة، لذا 3 محاولات ولا يُفشل البناء كله
+      - name: Build installer (retry, WiX download can time out)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          for ($i = 1; $i -le 3; $i++) {
+            gradle -PdesktopOnly=true :desktop:packageExe --no-daemon
+            if ($LASTEXITCODE -eq 0) { break }
+            Write-Host "Attempt $i failed, retrying in 20s..."
+            Start-Sleep -Seconds 20
+          }
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: TMusic-Windows
           path: |
