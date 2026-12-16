@@ -316,7 +316,7 @@ private fun chooseFolder(): String? {
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (Player.volume == 0f) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, null, tint = Muted)
-                            Slider(Player.volume, Player::setVolume, Modifier.width(120.dp))
+                            Slider(Player.volume, Player::changeVolume, Modifier.width(120.dp))
                         }
                     }
                 }
